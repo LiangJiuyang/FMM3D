@@ -41,7 +41,7 @@
       subroutine test_helm_zkbig(zk,isuccess)
       
       implicit none
-      integer ns
+      integer *8 ns,ntest,ier
       double precision, allocatable :: source(:,:)
       double complex, allocatable :: charge(:),dipvec(:,:)
       double complex, allocatable :: pot(:),potex(:)
@@ -49,7 +49,7 @@
 
       double precision eps
       double complex eye,zk
-      integer i,j,k,ntest
+      integer i,j,k
       double precision hkrand,thresh,erra,ra
       integer isuccess
       
@@ -111,7 +111,11 @@ c
 
 
       call hfmm3d_s_c_g(eps,zk,ns,source,charge,
-     1      pot,grad)
+     1      pot,grad,ier)
+      if(ier.ne.0) then
+        isuccess = 0
+        return
+      endif
       ntest = 10
       allocate(potex(ntest),gradex(3,ntest))
 
@@ -124,7 +128,7 @@ c
         gradex(3,i) = 0
       enddo
 
-      call h3ddirectcg(1,zk,source,charge,ns,source,
+      call h3ddirectcg(1_8,zk,source,charge,ns,source,
      1  ntest,potex,gradex,thresh)
 
       erra = 0
