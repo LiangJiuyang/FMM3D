@@ -274,35 +274,26 @@ python-dist: $(STATICLIB)
 
 # testing routines
 #
+test: TEST_SUITES = Helmholtz/run_helmtest.sh Laplace/run_laptest.sh \
+                    Stokes/run_stoktest.sh Maxwell/run_emtest.sh
+test-dyn: TEST_SUITES = Helmholtz/run_helmtest.sh Laplace/run_laptest.sh
+test-ext: TEST_SUITES = Helmholtz/run_helmtest_ext.sh Laplace/run_laptest.sh
+test: TEST_REPORTS = print_testreshelm.txt print_testreslap.txt \
+                     print_testresstok.txt print_testresem.txt
+test-dyn test-ext: TEST_REPORTS = print_testreshelm.txt print_testreslap.txt
+
 test: $(STATICLIB) $(TOBJS) test/helmrouts test/hfmm3d test/hfmm3d_vec test/hfmm3d_scale test/laprouts test/lfmm3d test/lfmm3d_vec test_hfmm3d_mps test/lfmm3d_scale test/stfmm3d test/stokkernels test/stokkernels_rotlet_doublet test/emfmm3d
-	(cd test/Helmholtz; ./run_helmtest.sh)
-	(cd test/Laplace; ./run_laptest.sh)
-	(cd test/Stokes; ./run_stoktest.sh)
-	(cd test/Maxwell; ./run_emtest.sh)
-	cat print_testreshelm.txt
-	cat print_testreslap.txt
-	cat print_testresstok.txt
-	cat print_testresem.txt
-	rm print_testreshelm.txt
-	rm print_testreslap.txt
-	rm print_testresstok.txt
-	rm print_testresem.txt
-
 test-dyn: $(DYNAMICLIB) $(TOBJS) test/helmrouts-dyn test/hfmm3d-dyn test/hfmm3d_vec-dyn test/hfmm3d_scale-dyn test/laprouts-dyn test/lfmm3d-dyn test/lfmm3d_vec-dyn test_hfmm3d_mps-dyn test/lfmm3d_scale-dyn
-	(cd test/Helmholtz; ./run_helmtest.sh)
-	(cd test/Laplace; ./run_laptest.sh)
-	cat print_testreshelm.txt
-	cat print_testreslap.txt
-	rm print_testreshelm.txt
-	rm print_testreslap.txt
+test-ext: $(STATICLIB) $(TOBJS) test/helmrouts test/hfmm3d test/hfmm3d_vec test/hfmm3d_zkbig test/hfmm3d_pwend test/hfmm3d_scale test/laprouts test/lfmm3d test/lfmm3d_vec test_hfmm3d_mps test/lfmm3d_scale
 
-test-ext: $(STATICLIB) $(TOBJS) test/helmrouts test/hfmm3d test/hfmm3d_vec test/hfmm3d_zkbig test/hfmm3d_scale test/laprouts test/lfmm3d test/lfmm3d_vec test_hfmm3d_mps test/lfmm3d_scale
-	(cd test/Helmholtz; ./run_helmtest_ext.sh)
-	(cd test/Laplace; ./run_laptest.sh)
-	cat print_testreshelm.txt
-	cat print_testreslap.txt
-	rm print_testreshelm.txt
-	rm print_testreslap.txt
+test test-dyn test-ext:
+	@status=0; \
+	for suite in $(TEST_SUITES); do \
+	    (cd "test/$${suite%/*}" && "./$${suite##*/}") || status=1; \
+	done; \
+	cat $(TEST_REPORTS) || status=1; \
+	rm -f $(TEST_REPORTS); \
+	exit $$status
 
 test/helmrouts:
 	$(FC) $(FFLAGS) test/Helmholtz/test_helmrouts3d.f $(TOBJS) $(COMOBJS) $(HOBJS) -o test/Helmholtz/int2-test-helmrouts3d $(LIBS)
@@ -312,6 +303,9 @@ test/hfmm3d:
 
 test/hfmm3d_zkbig:
 	$(FC) $(FFLAGS) test/Helmholtz/test_hfmm3d_zkbig.f $(TOBJS) $(COMOBJS) $(HOBJS) -o test/Helmholtz/int2-test-hfmm3d-zkbig $(LIBS)
+
+test/hfmm3d_pwend: $(TOBJS) $(COMOBJS) $(HOBJS)
+	$(FC) $(FFLAGS) test/Helmholtz/test_hfmm3d_pwend.f $(TOBJS) $(COMOBJS) $(HOBJS) -o test/Helmholtz/int2-test-hfmm3d-pwend $(LIBS)
 
 test/hfmm3d_scale:
 	$(FC) $(FFLAGS) test/Helmholtz/test_hfmm3d_scale.f $(TOBJS) $(COMOBJS) $(HOBJS) -o test/Helmholtz/int2-test-hfmm3d-scale $(LIBS)

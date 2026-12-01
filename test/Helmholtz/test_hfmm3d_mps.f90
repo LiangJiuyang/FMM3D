@@ -6,6 +6,7 @@ program test_hfmm3d_mp2loc
   integer *8 :: ns, nt, nc, nlege, ns1, n1, ntm, npts
   integer *8 :: i,j,k,ntest,nd,idim,ntot,ijk,lw,lused
   integer *8 :: ifcharge,ifdipole,ifpgh,ifpghtarg
+  integer *8 :: ntarg,iper,ier
   integer *8 :: ipass(18),len1,ntests,isum
   integer *8, allocatable :: nterms(:), impole(:)
   
@@ -181,6 +182,7 @@ program test_hfmm3d_mp2loc
   ifcharge = 1
   ifdipole = 0
   ifpgh = 1
+  iper = 0
   ntarg = 0
   ifpghtarg = 0
   call hfmm3d(nd, eps, zk, ns, source, ifcharge, &
