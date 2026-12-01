@@ -836,6 +836,7 @@ subroutine hfmm3dmain_mps(nd, eps, zk, &
 
         ! get new pw quadrature
         call hwts3e(ier,eps,zk2,rlams,whts,nlams)
+        if (ier .ne. 0) return
         call hnumfour(eps,zk2,nlams,nfourier)
         call hnumphys(eps,zk2,nlams,nphysical)
 

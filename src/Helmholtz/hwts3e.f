@@ -299,10 +299,11 @@ c
 ccc        write(*,*) rk
 ccc        write(*,*) ix,iy
 c
-        if( ix .gt. nx ) ier = 4
-        if( iy .gt. ny ) ier = 4
-        if( ix .gt. nx ) return
-        if( iy .gt. ny ) return
+c       Include the upper endpoints in the last tabulated intervals.
+        if( rkrea .gt. cx(nx+1) .or. rkima .gt. cy(ny+1) ) then
+           ier = 4
+           return
+        endif
 c       
         if( ix .eq. 0 ) ix = 1
         if( iy .eq. 0 ) iy = 1
