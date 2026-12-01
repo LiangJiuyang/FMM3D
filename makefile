@@ -313,7 +313,7 @@ test/hfmm3d:
 test/hfmm3d_zkbig:
 	$(FC) $(FFLAGS) test/Helmholtz/test_hfmm3d_zkbig.f $(TOBJS) $(COMOBJS) $(HOBJS) -o test/Helmholtz/int2-test-hfmm3d-zkbig $(LIBS)
 
-test/hfmm3d_pwend:
+test/hfmm3d_pwend: $(TOBJS) $(COMOBJS) $(HOBJS)
 	$(FC) $(FFLAGS) test/Helmholtz/test_hfmm3d_pwend.f $(TOBJS) $(COMOBJS) $(HOBJS) -o test/Helmholtz/int2-test-hfmm3d-pwend $(LIBS)
 
 test/hfmm3d_scale:

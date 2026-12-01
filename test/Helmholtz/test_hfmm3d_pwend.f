@@ -77,5 +77,6 @@ c
      1   ' out of ', 1, ' in hfmm3d pw endpoint testing suite'
       close(33)
 
+      if(isuccess.eq.0) stop 1
       stop
       end
