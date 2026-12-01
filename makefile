@@ -297,12 +297,12 @@ test-dyn: $(DYNAMICLIB) $(TOBJS) test/helmrouts-dyn test/hfmm3d-dyn test/hfmm3d_
 	rm print_testreslap.txt
 
 test-ext: $(STATICLIB) $(TOBJS) test/helmrouts test/hfmm3d test/hfmm3d_vec test/hfmm3d_zkbig test/hfmm3d_pwend test/hfmm3d_scale test/laprouts test/lfmm3d test/lfmm3d_vec test_hfmm3d_mps test/lfmm3d_scale
-	(cd test/Helmholtz; ./run_helmtest_ext.sh)
-	(cd test/Laplace; ./run_laptest.sh)
-	cat print_testreshelm.txt
-	cat print_testreslap.txt
-	rm print_testreshelm.txt
-	rm print_testreslap.txt
+	@status=0; \
+	(cd test/Helmholtz && ./run_helmtest_ext.sh) || status=1; \
+	(cd test/Laplace && ./run_laptest.sh) || status=1; \
+	cat print_testreshelm.txt print_testreslap.txt || status=1; \
+	rm -f print_testreshelm.txt print_testreslap.txt; \
+	exit $$status
 
 test/helmrouts:
 	$(FC) $(FFLAGS) test/Helmholtz/test_helmrouts3d.f $(TOBJS) $(COMOBJS) $(HOBJS) -o test/Helmholtz/int2-test-helmrouts3d $(LIBS)

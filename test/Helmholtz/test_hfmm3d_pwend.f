@@ -8,11 +8,12 @@ c     the upper endpoint of the tabulated range of real(zk)*boxsize.
 c
       implicit none
       integer *8 ns,ier,nd,ntest,i,j
-      integer isuccess
+      integer npass
+      integer *8 nlams
       double precision, allocatable :: source(:,:)
       double complex, allocatable :: charge(:),pot(:),potex(:)
       double precision eps,pi,done,bsize,thresh,erra,ra,hkrand
-      double complex zk,eye
+      double complex zk,eye,nodes(1000),weights(1000)
 
       data eye/(0.0d0,1.0d0)/
 
@@ -69,14 +70,23 @@ c
       call prinf('ier=*',ier,1)
       call prin2('l2 rel err=*',erra,1)
 
-      isuccess = 0
-      if(ier.eq.0.and.erra.lt.eps) isuccess = 1
+      npass = 0
+      if(ier.eq.0.and.erra.lt.eps) npass = npass+1
+
+c     One representable step beyond either upper bound must report
+c     a quadrature range error and return no nodes.
+      zk = nearest(16*pi,1.0d0)
+      call hwts3e(ier,eps,zk,nodes,weights,nlams)
+      if(ier.eq.16.and.nlams.eq.0) npass = npass+1
+      zk = eye*nearest(12*pi,1.0d0)
+      call hwts3e(ier,eps,zk,nodes,weights,nlams)
+      if(ier.eq.16.and.nlams.eq.0) npass = npass+1
 
       open(unit=33,file='print_testres.txt',access='append')
-      write(33,'(a,i1,a,i1,a)') 'Successfully completed ', isuccess,
-     1   ' out of ', 1, ' in hfmm3d pw endpoint testing suite'
+      write(33,'(a,i1,a,i1,a)') 'Successfully completed ', npass,
+     1   ' out of ', 3, ' in hfmm3d pw endpoint testing suite'
       close(33)
 
-      if(isuccess.eq.0) stop 1
+      if(npass.ne.3) stop 1
       stop
       end

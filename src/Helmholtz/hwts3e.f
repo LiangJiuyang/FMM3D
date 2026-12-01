@@ -81,6 +81,7 @@ c           iprec = 4 - 12 digits
 c
 c       Output parameters:
 c
+c       ier - 0 on success, 16 if a quadrature table bound is exceeded
 c       n - the number of nodes
 c       cxs - the nodes: complex *16 (n)
 c       cws - the weights: complex *16 (n)
@@ -94,6 +95,7 @@ c
         ier = 0
 c       
         call hwts3dgetd(ier,rk,idomain)
+        if( ier .ne. 0 ) return
 c
 ccc        call prinf('ier=*',ier,1)
 ccc        write(*,*) 'idomain=*', idomain
@@ -301,7 +303,7 @@ ccc        write(*,*) ix,iy
 c
 c       Include the upper endpoints in the last tabulated intervals.
         if( rkrea .gt. cx(nx+1) .or. rkima .gt. cy(ny+1) ) then
-           ier = 4
+           ier = 16
            return
         endif
 c       

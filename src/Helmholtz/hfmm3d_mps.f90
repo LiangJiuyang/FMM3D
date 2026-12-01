@@ -76,6 +76,7 @@ subroutine hfmm3d_mps(nd, eps, zk, nmpole, cmpole, rmpole, mterms, &
   !              ier = 0, successful execution
   !              ier = 4, failed to allocate multipole/local expansion
   !              ier = 8, failed to allocate plane wave expansion
+  !              ier = 16, a plane wave quadrature bound was exceeded
   !
   !------------------------------------------------------------------
   
